@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연제 일꽃 — 배움이 피어나 일자리가 되다</title>
+<meta name="description" content="육아로 경력이 끊긴 연제구 여성이 아이 등원 시간에 AI를 배워 동네 AI 강사로 일하는 평생학습 프로젝트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  /* ===== DESIGN.md (Vercel / Geist) 토큰 ===== */
+  :root{
+    --primary:#171717; --on-primary:#fff; --ink:#171717; --body:#4d4d4d; --mute:#8f8f8f; --faint:#a1a1a1;
+    --hairline:#ebebeb; --hairline-soft:#f2f2f2; --canvas:#fafafa; --elevated:#fff;
+    --link:#0070f3; --link-deep:#0761d1; --link-soft:#d3e5ff; --error:#ee0000; --warning:#f5a623; --warning-soft:#ffefcf; --warning-deep:#ab570a;
+    --violet:#7928ca; --cyan:#50e3c2; --pink:#ff0080; --magenta:#eb367f;
+    --sans: Geist, "Pretendard Variable", Pretendard, Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r-sm:6px; --r-md:12px; --r-lg:16px; --r-pill:100px; --r-full:9999px;
+    --whisper:0 1px 1px rgba(0,0,0,.04);
+    --float:0 2px 2px rgba(0,0,0,.04), 0 8px 16px -4px rgba(0,0,0,.08), inset 0 0 0 1px var(--hairline);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{background:var(--canvas);color:var(--body);font-family:var(--sans);font-size:16px;line-height:24px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  img{display:block;max-width:100%}
+  a{color:var(--link);text-decoration:none}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  .container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* typography */
+  .display-xl{font-size:48px;line-height:56px;font-weight:600;letter-spacing:-2.4px;color:var(--ink)}
+  .heading-lg{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-1.28px;color:var(--ink)}
+  .heading-md{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.4px;color:var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:12px;line-height:16px;font-weight:500;text-transform:uppercase;color:var(--mute);letter-spacing:0}
+  .body-lg{font-size:16px;line-height:24px;color:var(--body)}
+  .body-md{font-size:14px;line-height:20px;color:var(--body)}
+  .body-sm{font-size:12px;line-height:16px;color:var(--mute)}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-family:var(--sans);font-weight:500;white-space:nowrap;transition:background .15s, color .15s}
+  .btn-primary{background:var(--primary);color:var(--on-primary);border-radius:var(--r-pill);padding:0 20px;height:48px;font-size:16px;line-height:20px}
+  .btn-primary:hover{background:#383838}
+  .btn-secondary{background:var(--elevated);color:var(--ink);border-radius:var(--r-pill);padding:0 20px;height:48px;font-size:16px;box-shadow:inset 0 0 0 1px var(--hairline)}
+  .btn-secondary:hover{background:var(--hairline-soft)}
+  .btn-primary-sm{background:var(--primary);color:var(--on-primary);border-radius:var(--r-sm);padding:0 12px;height:32px;font-size:14px}
+  .btn-ghost-sm{background:var(--elevated);color:var(--ink);border-radius:var(--r-sm);padding:0 12px;height:32px;font-size:14px;box-shadow:inset 0 0 0 1px var(--hairline)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(250,250,250,.85);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--hairline)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .wordmark{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:18px;letter-spacing:-.5px}
+  .wordmark svg{flex:none}
+  .nav-links{display:flex;gap:4px;list-style:none}
+  .nav-links a{display:block;color:var(--body);font-size:14px;line-height:20px;padding:8px 12px;border-radius:var(--r-full)}
+  .nav-links a:hover{background:var(--hairline-soft);color:var(--ink)}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .menu-btn{display:none;width:40px;height:40px;border-radius:var(--r-full);background:var(--elevated);box-shadow:inset 0 0 0 1px var(--hairline);border:0;cursor:pointer;align-items:center;justify-content:center}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:96px 0 112px;border-bottom:1px solid var(--hairline)}
+  .mesh{position:absolute;inset:-20% -10% auto auto;width:900px;height:700px;pointer-events:none;filter:blur(70px);opacity:.55;
+    background:
+      radial-gradient(closest-side at 30% 40%, rgba(80,227,194,.9), transparent),
+      radial-gradient(closest-side at 55% 30%, rgba(0,112,243,.75), transparent),
+      radial-gradient(closest-side at 70% 55%, rgba(121,40,202,.7), transparent),
+      radial-gradient(closest-side at 45% 70%, rgba(255,0,128,.55), transparent),
+      radial-gradient(closest-side at 80% 80%, rgba(249,203,40,.7), transparent);}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .hero h1{margin:16px 0 20px}
+  .hero .lead{font-size:18px;line-height:28px;color:var(--body);max-width:520px}
+  .hero-ctas{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:64px;background:var(--elevated);box-shadow:inset 0 0 0 1px var(--hairline);font-size:14px;color:var(--ink);font-weight:500}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--link)}
+  .hero-photo{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--elevated);box-shadow:var(--float);aspect-ratio:4/5}
+  .hero-photo img{width:100%;height:100%;object-fit:cover}
+  .hero-photo .tag{position:absolute;left:16px;bottom:16px;right:16px;background:rgba(255,255,255,.94);border-radius:var(--r-md);padding:12px 16px;box-shadow:inset 0 0 0 1px var(--hairline)}
+  .hero-photo .tag strong{display:block;color:var(--ink);font-size:14px;font-weight:600}
+  .hero-photo .tag span{font-size:12px;color:var(--mute)}
+
+  /* sections */
+  section.band{padding:96px 0;border-bottom:1px solid var(--hairline)}
+  .band.soft{background:var(--elevated)}
+  .sec-head{max-width:640px;margin-bottom:48px}
+  .sec-head .heading-lg{margin:12px 0 12px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--elevated);border:1px solid var(--hairline);border-radius:var(--r-md);padding:24px}
+  .card .heading-md{margin:12px 0 8px}
+  .icon{width:40px;height:40px;border-radius:var(--r-full);border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;background:var(--elevated)}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .photo-card{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--hairline);background:var(--elevated)}
+  .photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .photo-card figcaption{padding:12px 16px;font-size:12px;color:var(--mute);border-top:1px solid var(--hairline)}
+  .check-list{list-style:none;display:grid;gap:12px;margin-top:24px}
+  .check-list li{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:16px}
+  .check-list li svg{flex:none;margin-top:2px}
+  .time-card{margin-top:28px;display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:var(--r-md);border:1px solid var(--hairline);background:var(--elevated)}
+  .time-card .big{font-family:var(--mono);font-size:24px;line-height:32px;color:var(--ink);font-weight:500;letter-spacing:-.5px}
+
+  /* steps */
+  .step{position:relative}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--mute)}
+  .step.accent{border-color:var(--ink)}
+  .step ul{list-style:none;margin-top:12px;display:grid;gap:6px}
+  .step li{font-size:14px;line-height:20px;color:var(--body);padding-left:14px;position:relative}
+  .step li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:var(--faint)}
+  .loop{margin-top:16px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;padding:20px 24px;border:1px dashed #d4d4d4;border-radius:var(--r-md);background:var(--canvas)}
+  .loop strong{color:var(--ink);font-weight:600}
+
+  /* features tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .tab{height:40px;padding:0 16px;border-radius:64px;border:0;background:var(--elevated);box-shadow:inset 0 0 0 1px var(--hairline);font-family:var(--sans);font-size:14px;font-weight:500;color:var(--body);cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary);box-shadow:none}
+  .panel{display:none}
+  .panel.active{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:start}
+  .panel-info .heading-lg{margin:12px 0}
+  .panel-info .photo-card{margin-top:24px}
+
+  /* forms */
+  form.card{padding:32px;border-radius:var(--r-lg)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);letter-spacing:-.28px}
+  label .opt{color:var(--faint);font-weight:400}
+  input,select,textarea{width:100%;font-family:var(--sans);font-size:16px;line-height:24px;color:var(--ink);background:var(--elevated);border:1px solid var(--hairline);border-radius:var(--r-sm);padding:8px 12px;min-height:44px;appearance:none}
+  textarea{min-height:96px;resize:vertical}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%238f8f8f' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg input{position:absolute;opacity:0;width:1px;height:1px}
+  .seg label{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--hairline);background:var(--elevated);font-weight:500;color:var(--body);cursor:pointer}
+  .seg input:checked + label{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .seg input:focus-visible + label{outline:2px solid var(--link);outline-offset:2px}
+  .agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--body);font-weight:400}
+  .agree input{width:18px;height:18px;min-height:0;padding:0;margin-top:1px;appearance:auto;accent-color:var(--ink);flex:none}
+  .form-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;flex-wrap:wrap}
+  .msg{font-size:14px;line-height:20px;min-height:20px}
+  .msg.ok{color:var(--link)} .msg.err{color:var(--error)}
+  .notice{font-size:12px;line-height:16px;color:var(--warning-deep);background:var(--warning-soft);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:20px;display:none}
+  .notice.show{display:block}
+
+  /* records */
+  .records{display:grid;gap:12px;margin-top:24px}
+  .record{background:var(--elevated);border:1px solid var(--hairline);border-radius:var(--r-md);padding:20px}
+  .record-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .badge{font-family:var(--mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:var(--r-full);border:1px solid var(--hairline);color:var(--body);background:var(--canvas)}
+  .record h4{font-size:16px;line-height:24px;font-weight:600;color:var(--ink);letter-spacing:-.3px}
+  .record p{font-size:14px;line-height:20px;color:var(--body);margin-top:4px;white-space:pre-wrap}
+  .record .meta{font-size:12px;color:var(--mute);margin-top:10px}
+
+  /* effects / cta */
+  .stat .eyebrow{display:block;margin-bottom:12px}
+  .cta{padding:96px 0;text-align:center;position:relative;overflow:hidden}
+  .cta .display-xl{max-width:760px;margin:0 auto 16px}
+  .cta .body-lg{max-width:560px;margin:0 auto}
+  .cta .hero-ctas{justify-content:center}
+
+  footer{border-top:1px solid var(--hairline);padding:64px 0 48px;background:var(--canvas)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+  .foot-grid h5{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px}
+  .foot-grid ul{list-style:none;display:grid;gap:8px}
+  .foot-grid li,.foot-grid a{font-size:14px;color:var(--body)}
+  .foot-grid a:hover{color:var(--ink)}
+  .foot-bottom{margin-top:48px;padding-top:24px;border-top:1px solid var(--hairline);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 48px));visibility:hidden;background:var(--primary);color:#fff;font-size:14px;padding:12px 18px;border-radius:var(--r-sm);box-shadow:var(--float);transition:transform .25s, visibility .25s;z-index:100;max-width:calc(100% - 32px)}
+  .toast.show{transform:translate(-50%,0);visibility:visible}
+
+  /* ===== 반응형 ===== */
+  @media (max-width:1024px){
+    .g4{grid-template-columns:repeat(2,1fr)}
+    .hero-grid,.split{gap:40px}
+  }
+  @media (max-width:860px){
+    .nav-links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--canvas);border-bottom:1px solid var(--hairline);padding:8px 16px 16px}
+    .nav-links.open{display:flex}
+    .nav-links a{padding:12px;border-radius:var(--r-sm)}
+    .menu-btn{display:inline-flex}
+    .hero-grid,.split,.panel.active{grid-template-columns:1fr}
+    .hero-photo{aspect-ratio:4/3}
+    .g3{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .container{padding:0 16px}
+    .display-xl{font-size:34px;line-height:42px;letter-spacing:-1.6px}
+    .heading-lg{font-size:26px;line-height:34px;letter-spacing:-1px}
+    .hero{padding:56px 0 64px}
+    .hero .lead{font-size:16px;line-height:26px}
+    section.band,.cta{padding:64px 0}
+    .sec-head{margin-bottom:32px}
+    .g4,.g2,.form-grid{grid-template-columns:1fr}
+    .hero-ctas .btn,.cta .btn{width:100%}
+    form.card{padding:20px}
+    .form-foot .btn{width:100%}
+    .nav-actions .btn-ghost-sm{display:none}
+    .foot-grid{grid-template-columns:1fr}
+    .mesh{width:600px;height:500px;inset:-10% -40% auto auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="wordmark" aria-label="연제 일꽃 홈">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="#171717"/><circle cx="7" cy="14" r="4" fill="#171717" opacity=".75"/><circle cx="17" cy="14" r="4" fill="#171717" opacity=".5"/><circle cx="12" cy="12.5" r="2" fill="#fafafa"/></svg>
+      연제 일꽃
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">소개</a></li>
+      <li><a href="#course">과정</a></li>
+      <li><a href="#apply" data-tab="apply">수강 신청</a></li>
+      <li><a href="#apply" data-tab="records">배움 기록장</a></li>
+      <li><a href="#apply" data-tab="request">강사 요청</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#apply" class="btn btn-ghost-sm" data-tab="request">기관 문의</a>
+      <a href="#apply" class="btn btn-primary-sm" data-tab="apply">수강 신청</a>
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14" stroke="#171717" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Yeonje-gu · AI Lifelong Learning</span>
+      <h1 class="display-xl">배움이 피어나<br>일자리가 되다</h1>
+      <p class="lead">아이를 등원시킨 뒤 오전 3시간. 그 시간에 AI를 배우고, 우리 동네 AI 강사로 일해 보세요. 연제구가 배움부터 첫 강의까지 함께합니다.</p>
+      <div class="hero-ctas">
+        <a href="#apply" class="btn btn-primary" data-tab="apply">수강 신청하기
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <a href="#course" class="btn btn-secondary">과정 살펴보기</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><span class="dot"></span>평일 오전 10:00–13:00</span>
+        <span class="chip">등원 후 · 하원 전</span>
+        <span class="chip">연제구 여성 대상</span>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img src="https://images.pexels.com/photos/6517089/pexels-photo-6517089.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="노트북 앞에서 웃으며 메모하는 여성" loading="eager">
+      <figcaption class="tag"><strong>오늘의 배움이 내일의 강의가 됩니다</strong><span>양성 교육 → 현장 실습 → 일자리 연계</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 배경 ===== -->
+<section class="band" id="about">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">01 · Why</span>
+      <h2 class="heading-lg">배우고 싶은 마음은 있는데, 시간이 없었어요</h2>
+      <p class="body-lg">AI일꽃은 육아 때문에 멈춘 배움과 일을 다시 잇기 위해 시작했습니다.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#171717" stroke-width="1.3"/><path d="M9 5v4l3 2" fill="none" stroke="#171717" stroke-width="1.3"/></svg></div>
+        <h3 class="heading-md">시간이 맞지 않는 강좌</h3>
+        <p class="body-md">기존 강좌는 저녁·주말이나 하루 종일 하는 과정이 많아, 아이를 돌보는 엄마가 참여하기 어렵습니다.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h5M10 9h5" stroke="#171717" stroke-width="1.3"/><circle cx="9" cy="9" r="1.2" fill="#171717"/></svg></div>
+        <h3 class="heading-md">한 번으로 끝나는 교육</h3>
+        <p class="body-md">수료한 뒤 실습이나 일자리로 이어지지 않으면, 배운 것이 경력으로 쌓이지 않습니다.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2l2 4.5 5 .5-3.8 3.3 1.1 4.9L9 12.7 4.7 15.2l1.1-4.9L2 7l5-.5z" fill="none" stroke="#171717" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+        <h3 class="heading-md">동네에 필요한 AI 강사</h3>
+        <p class="body-md">늘봄학교, 디지털배움터, 주민센터에서는 AI를 쉽게 가르쳐 줄 가까운 강사가 필요합니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 대상 ===== -->
+<section class="band soft" id="who">
+  <div class="container split">
+    <figure class="photo-card">
+      <img src="https://images.pexels.com/photos/3877563/pexels-photo-3877563.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="아이 손을 잡고 등교하는 엄마의 뒷모습" loading="lazy">
+      <figcaption>아이를 보내고 난 오전, 나를 위한 3시간</figcaption>
+    </figure>
+    <div>
+      <span class="eyebrow">02 · Who</span>
+      <h2 class="heading-lg" style="margin-top:12px">이런 분을 기다려요</h2>
+      <ul class="check-list">
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#171717"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>육아로 일을 쉬고 있는 연제구 여성</li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#171717"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>새로운 진로나 경제활동을 찾고 있는 분</li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#171717"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>AI가 처음이어도 괜찮아요. 기초부터 함께 배워요</li>
+      </ul>
+      <div class="time-card">
+        <div>
+          <span class="eyebrow">교육 시간</span>
+          <div class="big">10:00 — 13:00</div>
+        </div>
+        <p class="body-md">평일 오전, 아이 등원 후 하원 전에 끝나요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 과정 ===== -->
+<section class="band" id="course">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">03 · How</span>
+      <h2 class="heading-lg">모집부터 일자리까지, 4단계</h2>
+      <p class="body-lg">AI 기술만이 아니라 수업을 설계하고 가르치는 방법까지 배워, 실제 강사가 됩니다.</p>
+    </div>
+    <div class="grid g4">
+      <article class="card step"><span class="num">STEP 01</span><h3 class="heading-md">모집 · 진단</h3>
+        <ul><li>등원 시간 설명회</li><li>디지털 역량 진단</li></ul></article>
+      <article class="card step"><span class="num">STEP 02</span><h3 class="heading-md">양성 교육</h3>
+        <ul><li>AI 활용 기초 · 실습</li><li>수업 설계 · 시범 강의</li></ul></article>
+      <article class="card step"><span class="num">STEP 03</span><h3 class="heading-md">현장 실습</h3>
+        <ul><li>선배 강사 멘토링</li><li>보조 강사로 공동 강의</li></ul></article>
+      <article class="card step accent"><span class="num">STEP 04</span><h3 class="heading-md">일자리 연계</h3>
+        <ul><li>늘봄학교 · 디지털배움터</li><li>주민센터 AI 교실</li></ul></article>
+    </div>
+    <div class="loop">
+      <p class="body-md"><strong>일꽃강사단</strong> — 수료생은 강사단에서 함께 강의하고, 다음 기수의 선배 강사가 됩니다. 나중에는 협동조합으로 자립해요.</p>
+      <span class="badge">배움 → 강의 → 멘토링 ↺</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 기능 3개 ===== -->
+<section class="band soft" id="apply">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">04 · Join</span>
+      <h2 class="heading-lg">신청하고, 기록하고, 연결하세요</h2>
+    </div>
+    <div class="tabs" role="tablist" aria-label="홈페이지 기능">
+      <button class="tab" role="tab" id="tab-apply" aria-controls="panel-apply" aria-selected="true">수강 신청</button>
+      <button class="tab" role="tab" id="tab-records" aria-controls="panel-records" aria-selected="false">나의 배움 기록장</button>
+      <button class="tab" role="tab" id="tab-request" aria-controls="panel-request" aria-selected="false">일꽃 강사 연결</button>
+    </div>
+
+    <!-- 기능 1 -->
+    <div class="panel active" id="panel-apply" role="tabpanel" aria-labelledby="tab-apply">
+      <div class="panel-info">
+        <span class="eyebrow">Feature 01</span>
+        <h3 class="heading-lg">등원 시간 맞춤 수강 신청</h3>
+        <p class="body-lg">아이 등원 시간에 맞는 반을 골라 휴대폰으로 신청하세요. 담당자가 전화로 상담을 도와드려요.</p>
+        <figure class="photo-card">
+          <img src="https://images.pexels.com/photos/5538322/pexels-photo-5538322.jpeg?auto=compress&cs=tinysrgb&w=900" alt="노트북과 공책으로 집중해서 공부하는 여성" loading="lazy">
+        </figure>
+      </div>
+      <form class="card" id="formApply" novalidate>
+        <p class="notice">미리보기 모드예요. Supabase 연결 정보를 넣으면 실제로 저장됩니다.</p>
+        <div class="form-grid">
+          <div class="field"><label for="a-name">이름</label><input id="a-name" name="name" required maxlength="30" autocomplete="name" placeholder="홍길동"></div>
+          <div class="field"><label for="a-phone">연락처</label><input id="a-phone" name="phone" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000"></div>
+          <div class="field"><label for="a-dong">사는 동</label>
+            <select id="a-dong" name="dong" required>
+              <option value="">선택해 주세요</option>
+              <option>거제1동</option><option>거제2동</option><option>거제3동</option><option>거제4동</option>
+              <option>연산1동</option><option>연산2동</option><option>연산3동</option><option>연산4동</option><option>연산5동</option><option>연산6동</option><option>연산8동</option><option>연산9동</option>
+            </select></div>
+          <div class="field"><label for="a-child">자녀 연령</label>
+            <select id="a-child" name="child_stage" required>
+              <option value="">선택해 주세요</option><option>영유아 (어린이집·유치원)</option><option>초등 저학년</option><option>초등 고학년</option>
+            </select></div>
+          <div class="field full"><label>희망 반 <span class="opt">· 모두 오전 10:00–13:00</span></label>
+            <div class="seg">
+              <input type="radio" name="class_slot" id="s1" value="월·수·금 오전반" required checked><label for="s1">월·수·금 오전반</label>
+              <input type="radio" name="class_slot" id="s2" value="화·목 오전반"><label for="s2">화·목 오전반</label>
+            </div></div>
+          <div class="field full"><label>디지털 역량 <span class="opt">· 스스로 생각하는 정도</span></label>
+            <div class="seg">
+              <input type="radio" name="digital_level" id="d1" value="처음이에요" required checked><label for="d1">처음이에요</label>
+              <input type="radio" name="digital_level" id="d2" value="기초"><label for="d2">스마트폰·검색 정도</label>
+              <input type="radio" name="digital_level" id="d3" value="활용 가능"><label for="d3">AI를 써 봤어요</label>
+            </div></div>
+          <div class="field full"><label for="a-mot">하고 싶은 말 <span class="opt">· 선택</span></label><textarea id="a-mot" name="motivation" maxlength="500" placeholder="배우고 싶은 것, 걱정되는 점을 편하게 적어 주세요."></textarea></div>
+          <div class="field full"><label class="agree"><input type="checkbox" name="privacy_agreed" required> 상담 연락을 위해 이름·연락처를 모으고, 사업이 끝나면 지우는 데 동의합니다.</label></div>
+        </div>
+        <div class="form-foot"><p class="msg" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit">신청하기</button></div>
+      </form>
+    </div>
+
+    <!-- 기능 2 -->
+    <div class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records">
+      <div class="panel-info">
+        <span class="eyebrow">Feature 02</span>
+        <h3 class="heading-lg">나의 배움 기록장</h3>
+        <p class="body-lg">수업 결과물과 시범 강의를 모아 두면, 그대로 나만의 강사 이력서가 돼요. 공개한 기록은 동기들과 함께 봐요.</p>
+        <div class="records" id="recordList" aria-live="polite"></div>
+      </div>
+      <form class="card" id="formRecord" novalidate>
+        <p class="notice">미리보기 모드예요. Supabase 연결 정보를 넣으면 실제로 저장됩니다.</p>
+        <div class="form-grid">
+          <div class="field"><label for="r-name">이름 또는 별명</label><input id="r-name" name="author_name" required maxlength="20" placeholder="꽃봉오리"></div>
+          <div class="field"><label for="r-cohort">기수 <span class="opt">· 선택</span></label><input id="r-cohort" name="cohort" maxlength="10" placeholder="1기"></div>
+          <div class="field full"><label>기록 종류</label>
+            <div class="seg">
+              <input type="radio" name="record_type" id="t1" value="수업 결과물" checked><label for="t1">수업 결과물</label>
+              <input type="radio" name="record_type" id="t2" value="시범 강의"><label for="t2">시범 강의</label>
+              <input type="radio" name="record_type" id="t3" value="배움 소감"><label for="t3">배움 소감</label>
+            </div></div>
+          <div class="field full"><label for="r-title">제목</label><input id="r-title" name="title" required maxlength="60" placeholder="예) 어르신을 위한 AI 음성비서 수업안"></div>
+          <div class="field full"><label for="r-content">내용</label><textarea id="r-content" name="content" required maxlength="1000" placeholder="무엇을 만들었고, 무엇을 배웠는지 적어 주세요."></textarea></div>
+          <div class="field full"><label for="r-link">자료 링크 <span class="opt">· 선택 (영상, 슬라이드 등)</span></label><input id="r-link" name="link_url" type="url" inputmode="url" placeholder="https://"></div>
+          <div class="field full"><label class="agree"><input type="checkbox" name="is_public" checked> 이 기록을 홈페이지에 공개할게요.</label></div>
+        </div>
+        <div class="form-foot"><p class="msg" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit">기록 남기기</button></div>
+      </form>
+    </div>
+
+    <!-- 기능 3 -->
+    <div class="panel" id="panel-request" role="tabpanel" aria-labelledby="tab-request">
+      <div class="panel-info">
+        <span class="eyebrow">Feature 03</span>
+        <h3 class="heading-lg">일꽃 강사 연결</h3>
+        <p class="body-lg">AI 강의가 필요한 학교·주민센터·경로당이라면 요청해 주세요. 일꽃강사단에서 알맞은 강사를 연결해 드려요.</p>
+        <figure class="photo-card">
+          <img src="https://images.pexels.com/photos/7692638/pexels-photo-7692638.jpeg?auto=compress&cs=tinysrgb&w=900" alt="교실에서 학생들 앞에서 수업하는 여성 강사" loading="lazy">
+        </figure>
+      </div>
+      <form class="card" id="formRequest" novalidate>
+        <p class="notice">미리보기 모드예요. Supabase 연결 정보를 넣으면 실제로 저장됩니다.</p>
+        <div class="form-grid">
+          <div class="field"><label for="q-org">기관명</label><input id="q-org" name="org_name" required maxlength="60" placeholder="○○초등학교 늘봄교실"></div>
+          <div class="field"><label for="q-name">담당자 이름</label><input id="q-name" name="contact_name" required maxlength="30"></div>
+          <div class="field"><label for="q-phone">연락처</label><input id="q-phone" name="phone" required type="tel" inputmode="tel" maxlength="20" placeholder="051-000-0000"></div>
+          <div class="field"><label for="q-email">이메일 <span class="opt">· 선택</span></label><input id="q-email" name="email" type="email" inputmode="email"></div>
+          <div class="field"><label for="q-group">배우는 분</label>
+            <select id="q-group" name="learner_group" required><option value="">선택해 주세요</option><option>초등학생</option><option>어르신</option><option>주민 일반</option><option>기타</option></select></div>
+          <div class="field"><label for="q-topic">강의 주제</label>
+            <select id="q-topic" name="topic" required><option value="">선택해 주세요</option><option>생성형 AI 기초</option><option>스마트폰·AI 비서 활용</option><option>AI로 그림·글 만들기</option><option>디지털 안전 (사기 예방)</option><option>기타 (요청 내용에 적기)</option></select></div>
+          <div class="field"><label for="q-date">희망 일정 <span class="opt">· 선택</span></label><input id="q-date" name="preferred_date" maxlength="60" placeholder="예) 3월 중 화요일 오전"></div>
+          <div class="field"><label for="q-count">예상 인원 <span class="opt">· 선택</span></label><input id="q-count" name="headcount" type="number" min="1" max="500" inputmode="numeric"></div>
+          <div class="field full"><label for="q-msg">요청 내용 <span class="opt">· 선택</span></label><textarea id="q-msg" name="message" maxlength="1000"></textarea></div>
+          <div class="field full"><label class="agree"><input type="checkbox" name="privacy_agreed" required> 강사 연결을 위해 담당자 연락처를 모으는 데 동의합니다.</label></div>
+        </div>
+        <div class="form-foot"><p class="msg" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit">강의 요청하기</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 기대효과 ===== -->
+<section class="band" id="effect">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">05 · Impact</span>
+      <h2 class="heading-lg">한 사람의 배움이 동네 전체로 번져요</h2>
+    </div>
+    <div class="grid g4">
+      <article class="card stat"><span class="eyebrow">참여 여성</span><p class="body-md">배운 것을 바로 강의 일로 연결해 경제활동을 다시 시작합니다.</p></article>
+      <article class="card stat"><span class="eyebrow">연제구</span><p class="body-md">지역 안에서 AI 교육을 맡을 강사를 직접 키웁니다.</p></article>
+      <article class="card stat"><span class="eyebrow">주민</span><p class="body-md">어르신과 아이들이 동네에서 가까운 강사에게 AI를 배웁니다.</p></article>
+      <article class="card stat"><span class="eyebrow">지속성</span><p class="body-md">수료생이 다음 기수를 돕기 때문에 배움이 한 번으로 끝나지 않습니다.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+  <div class="container">
+    <h2 class="display-xl">오전 3시간, 나를 위한 배움을 시작하세요</h2>
+    <p class="body-lg">AI가 처음이어도 괜찮아요. 신청하시면 담당자가 먼저 연락드려요.</p>
+    <div class="hero-ctas"><a href="#apply" class="btn btn-primary" data-tab="apply">수강 신청하기</a><a href="#apply" class="btn btn-secondary" data-tab="request">강사 요청하기</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="wordmark">연제 일꽃</a>
+        <p class="body-md" style="margin-top:12px;max-width:360px">경력단절 여성을 지역 AI 강사로 키워 배움과 일자리를 잇는 연제구 평생학습 프로젝트</p>
+      </div>
+      <div><h5>바로가기</h5><ul><li><a href="#about">소개</a></li><li><a href="#course">과정</a></li><li><a href="#apply" data-tab="apply">수강 신청</a></li><li><a href="#apply" data-tab="request">강사 요청</a></li></ul></div>
+      <div><h5>사진 출처</h5><ul>
+        <li><a href="https://www.pexels.com/photo/a-woman-writing-while-smiling-in-front-of-the-laptop-6517089/" target="_blank" rel="noopener">Pexels · 6517089</a></li>
+        <li><a href="https://www.pexels.com/photo/anonymous-mother-leading-daughter-to-school-in-city-3877563/" target="_blank" rel="noopener">Pexels · 3877563</a></li>
+        <li><a href="https://www.pexels.com/photo/focused-woman-with-laptop-and-notebook-5538322/" target="_blank" rel="noopener">Pexels · 5538322</a></li>
+        <li><a href="https://www.pexels.com/photo/a-woman-teaching-young-students-in-a-class-7692638/" target="_blank" rel="noopener">Pexels · 7692638</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom"><p class="body-sm">© 2026 연제 일꽃 · 연제구 평생학습</p><p class="body-sm">평일 오전 10:00–13:00 운영</p></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===========================================================
+   Supabase 연결 정보 — 대시보드 > Project Settings > API 에서 복사
+   (anon public 키는 공개돼도 괜찮은 키예요. service_role 키는 절대 넣지 마세요)
+   =========================================================== */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";       // 예: https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const connected = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("YOUR_");
+const db = connected && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+if (!db) document.querySelectorAll(".notice").forEach(n => n.classList.add("show"));
+
+/* ---------- 모바일 메뉴 ---------- */
+const menuBtn = document.getElementById("menuBtn"), navLinks = document.getElementById("navLinks");
+menuBtn.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", open);
+});
+navLinks.addEventListener("click", e => { if (e.target.closest("a")) { navLinks.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); } });
+
+/* ---------- 탭 ---------- */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(name){
+  tabs.forEach(t => {
+    const on = t.id === "tab-" + name;
+    t.setAttribute("aria-selected", on);
+    document.getElementById(t.getAttribute("aria-controls")).classList.toggle("active", on);
+  });
+  if (name === "records") loadRecords();
+}
+tabs.forEach(t => t.addEventListener("click", () => selectTab(t.id.replace("tab-", ""))));
+document.querySelectorAll("[data-tab]").forEach(a => a.addEventListener("click", () => selectTab(a.dataset.tab)));
+
+/* ---------- 공통 ---------- */
+const toast = document.getElementById("toast");
+function showToast(text){ toast.textContent = text; toast.classList.add("show"); clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove("show"), 3200); }
+const phoneOk = v => /^[0-9\-\s]{9,20}$/.test(v.trim());
+function formData(form){
+  const o = {};
+  new FormData(form).forEach((v, k) => { o[k] = typeof v === "string" ? v.trim() : v; });
+  form.querySelectorAll('input[type="checkbox"]').forEach(c => o[c.name] = c.checked);
+  Object.keys(o).forEach(k => { if (o[k] === "") o[k] = null; });
+  return o;
+}
+async function submitTo(form, table, data, okText){
+  const msg = form.querySelector(".msg"), btn = form.querySelector('button[type="submit"]');
+  msg.className = "msg"; msg.textContent = "";
+  btn.disabled = true;
+  try {
+    if (db) {
+      const { error } = await db.from(table).insert(data);
+      if (error) throw error;
+    } else {
+      await new Promise(r => setTimeout(r, 400));   // 미리보기 모드: 저장하지 않음
+    }
+    form.reset();
+    msg.className = "msg ok"; msg.textContent = db ? okText : "미리보기라 저장되지 않았어요. (Supabase 연결 후 저장)";
+    showToast(db ? okText : "미리보기 모드라 저장되지 않았어요.");
+    return true;
+  } catch (err) {
+    console.error(err);
+    msg.className = "msg err"; msg.textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    return false;
+  } finally { btn.disabled = false; }
+}
+function fail(form, text){ const m = form.querySelector(".msg"); m.className = "msg err"; m.textContent = text; }
+
+/* ---------- 기능 1: 수강 신청 ---------- */
+document.getElementById("formApply").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, d = formData(f);
+  if (!d.name) return fail(f, "이름을 적어 주세요.");
+  if (!d.phone || !phoneOk(d.phone)) return fail(f, "연락처를 확인해 주세요.");
+  if (!d.dong || !d.child_stage) return fail(f, "사는 동과 자녀 연령을 골라 주세요.");
+  if (!d.privacy_agreed) return fail(f, "개인정보 수집에 동의해 주세요.");
+  submitTo(f, "enrollments", d, "신청이 접수됐어요. 담당자가 곧 연락드릴게요!");
+});
+
+/* ---------- 기능 2: 배움 기록장 ---------- */
+const sampleRecords = [
+  { author_name: "예시 · 꽃봉오리", cohort: "1기", record_type: "배움 소감", title: "아이 등원 후 3시간, 저를 위한 시간", content: "처음엔 AI라는 말이 어려웠는데, 매주 하나씩 따라 하다 보니 이제 아이 숙제 안내문도 AI로 정리해요.", created_at: null },
+  { author_name: "예시 · 해바라기", cohort: "1기", record_type: "시범 강의", title: "어르신을 위한 AI 음성비서 수업안", content: "경로당 어르신 대상 40분 수업안을 만들고 동기들 앞에서 시범 강의를 했어요.", created_at: null }
+];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function renderRecords(rows){
+  const list = document.getElementById("recordList");
+  if (!rows.length) { list.innerHTML = '<p class="body-md">아직 기록이 없어요. 첫 기록을 남겨 주세요!</p>'; return; }
+  list.innerHTML = rows.map(r => `
+    <article class="record">
+      <div class="record-top"><span class="badge">${esc(r.record_type)}</span>${r.cohort ? `<span class="badge">${esc(r.cohort)}</span>` : ""}</div>
+      <h4>${esc(r.title)}</h4>
+      <p>${esc(r.content)}</p>
+      ${r.link_url && /^https?:\/\//i.test(r.link_url) ? `<a class="body-md" href="${esc(r.link_url)}" target="_blank" rel="noopener nofollow">자료 보기 →</a>` : ""}
+      <div class="meta">${esc(r.author_name)}${r.created_at ? " · " + new Date(r.created_at).toLocaleDateString("ko-KR") : ""}</div>
+    </article>`).join("");
+}
+async function loadRecords(){
+  if (!db) return renderRecords(sampleRecords);
+  const { data, error } = await db.from("learning_records")
+    .select("author_name,cohort,record_type,title,content,link_url,created_at")
+    .order("created_at", { ascending: false }).limit(6);
+  renderRecords(error ? [] : data);
+}
+document.getElementById("formRecord").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, d = formData(f);
+  if (!d.author_name || !d.title || !d.content) return fail(f, "이름, 제목, 내용을 적어 주세요.");
+  if (d.link_url && !/^https?:\/\//i.test(d.link_url)) return fail(f, "링크는 https:// 로 시작해야 해요.");
+  if (await submitTo(f, "learning_records", d, "기록을 남겼어요. 오늘도 한 뼘 자랐어요!")) loadRecords();
+});
+
+/* ---------- 기능 3: 강사 연결 ---------- */
+document.getElementById("formRequest").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, d = formData(f);
+  if (!d.org_name || !d.contact_name) return fail(f, "기관명과 담당자 이름을 적어 주세요.");
+  if (!d.phone || !phoneOk(d.phone)) return fail(f, "연락처를 확인해 주세요.");
+  if (!d.learner_group || !d.topic) return fail(f, "배우는 분과 강의 주제를 골라 주세요.");
+  if (!d.privacy_agreed) return fail(f, "개인정보 수집에 동의해 주세요.");
+  if (d.headcount) d.headcount = parseInt(d.headcount, 10);
+  submitTo(f, "lecture_requests", d, "강의 요청이 접수됐어요. 알맞은 강사를 연결해 드릴게요!");
+});
+
+loadRecords();
+</script>
+</body>
+</html>
